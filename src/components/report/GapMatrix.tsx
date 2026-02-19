@@ -8,9 +8,15 @@ import { DetailPanel } from './DetailPanel';
 import { effectiveStatus } from './utils';
 
 const GROUPS = [
-  { key: 'ai',     label: 'AI Ready' },
-  { key: 'api',    label: 'API Docs' },
-  { key: 'access', label: 'Search & Access' },
+  { key: 'ai',            label: 'AI Ready' },
+  { key: 'api',           label: 'API Docs' },
+  { key: 'access',        label: 'Search & Access' },
+  { key: 'readability',   label: 'Easy to Understand' },
+  { key: 'comprehensive', label: 'Comprehensive' },
+  { key: 'aesthetic',     label: 'Aesthetic' },
+  { key: 'developer',     label: 'Developer Friendly' },
+  { key: 'customization',   label: 'Customization' },
+  { key: 'discoverability', label: 'Discoverability' },
 ] as const;
 
 function StatusChip({ status }: { status: FeatureStatus }) {

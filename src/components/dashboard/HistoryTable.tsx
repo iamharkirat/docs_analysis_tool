@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { MetaFile } from '@/lib/data/storage';
-import { FEATURE_MAP, AI_DISPLAY_TAGS, API_DISPLAY_TAGS, ACCESS_DISPLAY_TAGS } from '@/lib/features';
+import {
+  FEATURE_MAP,
+  AI_DISPLAY_TAGS, API_DISPLAY_TAGS, ACCESS_DISPLAY_TAGS,
+  READABILITY_DISPLAY_TAGS, COMPREHENSIVE_DISPLAY_TAGS,
+  AESTHETIC_DISPLAY_TAGS, DEVELOPER_DISPLAY_TAGS, CUSTOM_DISPLAY_TAGS,
+  DISCOVERABILITY_DISPLAY_TAGS,
+} from '@/lib/features';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -48,9 +54,7 @@ function FeatureTags({
   score: number;
   total: number;
 }) {
-  // Look up which tags map to which featureId
   const tagStatus = (tag: string): 'present' | 'absent' | 'uncertain' => {
-    // Find the feature whose shortTag matches
     const feature = Object.values(FEATURE_MAP).find((f) => f.shortTag === tag);
     if (!feature) return 'uncertain';
     if (absentIds.includes(feature.featureId))    return 'absent';
@@ -166,9 +170,15 @@ export function HistoryTable({ metas }: { metas: MetaFile[] }) {
     { label: 'OPP. SCORE',   width: 'w-[140px]' },
     { label: 'PRIORITY',     width: 'w-[90px]'  },
     { label: 'PLATFORM',     width: 'w-[110px]' },
-    { label: 'AI READY',     width: 'w-[160px]' },
-    { label: 'API DOCS',     width: 'w-[160px]' },
-    { label: 'SEARCH',       width: 'w-[140px]' },
+    { label: 'AI READY',     width: 'w-[150px]' },
+    { label: 'API DOCS',     width: 'w-[120px]' },
+    { label: 'SEARCH',       width: 'w-[150px]' },
+    { label: 'READABLE',     width: 'w-[150px]' },
+    { label: 'COMPLETE',     width: 'w-[150px]' },
+    { label: 'AESTHETIC',    width: 'w-[150px]' },
+    { label: 'DEV FRIENDLY', width: 'w-[150px]' },
+    { label: 'CUSTOM',       width: 'w-[150px]' },
+    { label: 'DISCOV',       width: 'w-[150px]' },
     { label: 'KEY GAPS',     width: 'w-[180px]' },
     { label: 'PITCH POINTS', width: 'w-[220px]' },
   ];
@@ -190,6 +200,8 @@ export function HistoryTable({ metas }: { metas: MetaFile[] }) {
             {metas.map((meta) => {
               const key = `${meta.slug}-${meta.timestamp}`;
               const isPitchOpen = expandedPitch.has(key);
+              const absent = meta.absentFeatureIds ?? [];
+              const uncertain = meta.uncertainFeatureIds ?? [];
 
               return (
                 <tr
@@ -210,6 +222,13 @@ export function HistoryTable({ metas }: { metas: MetaFile[] }) {
                       {domain(meta.docsUrl)}
                     </a>
                     <p className="text-[10px] text-[#8b949e] mt-0.5">{formatDate(meta.date)}</p>
+                    <a
+                      href={`/api/reports/${meta.slug}/${meta.timestamp}/download`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-[10px] text-[#8b949e] hover:text-[#e6edf3] mt-1 flex items-center gap-1 w-fit"
+                    >
+                      ↓ CSV
+                    </a>
                   </td>
 
                   {/* Opp Score */}
@@ -231,10 +250,8 @@ export function HistoryTable({ metas }: { metas: MetaFile[] }) {
                   <td className="px-4 py-4">
                     <FeatureTags
                       displayTags={AI_DISPLAY_TAGS}
-                      absentIds={meta.absentFeatureIds ?? []}
-                      uncertainIds={meta.uncertainFeatureIds ?? []}
-                      score={meta.aiScore ?? 0}
-                      total={3}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.aiScore ?? 0} total={3}
                     />
                   </td>
 
@@ -242,27 +259,77 @@ export function HistoryTable({ metas }: { metas: MetaFile[] }) {
                   <td className="px-4 py-4">
                     <FeatureTags
                       displayTags={API_DISPLAY_TAGS}
-                      absentIds={meta.absentFeatureIds ?? []}
-                      uncertainIds={meta.uncertainFeatureIds ?? []}
-                      score={meta.apiScore ?? 0}
-                      total={3}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.apiScore ?? 0} total={2}
                     />
                   </td>
 
-                  {/* Search */}
+                  {/* Search & Access */}
                   <td className="px-4 py-4">
                     <FeatureTags
                       displayTags={ACCESS_DISPLAY_TAGS}
-                      absentIds={meta.absentFeatureIds ?? []}
-                      uncertainIds={meta.uncertainFeatureIds ?? []}
-                      score={meta.accessScore ?? 0}
-                      total={4}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.accessScore ?? 0} total={4}
+                    />
+                  </td>
+
+                  {/* Readable */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={READABILITY_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.readabilityScore ?? 0} total={4}
+                    />
+                  </td>
+
+                  {/* Comprehensive */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={COMPREHENSIVE_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.comprehensiveScore ?? 0} total={4}
+                    />
+                  </td>
+
+                  {/* Aesthetic */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={AESTHETIC_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.aestheticScore ?? 0} total={6}
+                    />
+                  </td>
+
+                  {/* Developer Friendly */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={DEVELOPER_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.developerScore ?? 0} total={5}
+                    />
+                  </td>
+
+                  {/* Customization */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={CUSTOM_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.customizationScore ?? 0} total={4}
+                    />
+                  </td>
+
+                  {/* Discoverability */}
+                  <td className="px-4 py-4">
+                    <FeatureTags
+                      displayTags={DISCOVERABILITY_DISPLAY_TAGS}
+                      absentIds={absent} uncertainIds={uncertain}
+                      score={meta.discoverabilityScore ?? 0} total={4}
                     />
                   </td>
 
                   {/* Key Gaps */}
                   <td className="px-4 py-4">
-                    <KeyGaps absentIds={meta.absentFeatureIds ?? []} />
+                    <KeyGaps absentIds={absent} />
                   </td>
 
                   {/* Pitch Points */}

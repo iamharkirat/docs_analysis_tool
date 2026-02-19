@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import type { MetaFile } from '@/lib/data/storage';
 import { NewAnalysisForm } from '@/components/dashboard/NewAnalysisForm';
 import { HistoryTable } from '@/components/dashboard/HistoryTable';
+import { Leaderboard } from '@/components/dashboard/Leaderboard';
 
 export default function HomePage() {
   const [metas, setMetas]     = useState<MetaFile[]>([]);
@@ -54,13 +55,16 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Table */}
+      {/* Content */}
       {loading ? (
         <div className="border border-[#30363d] rounded-xl p-12 text-center text-[#8b949e] text-sm animate-pulse bg-[#161b22]">
           Loading…
         </div>
       ) : (
-        <HistoryTable metas={metas} />
+        <>
+          <Leaderboard metas={metas} />
+          <HistoryTable metas={metas} />
+        </>
       )}
     </div>
   );
